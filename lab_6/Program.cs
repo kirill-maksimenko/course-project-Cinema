@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
+using static System.Net.WebRequestMethods;
 
 namespace Lab_6
 {
@@ -12,19 +13,17 @@ namespace Lab_6
     {
         static void Main(string[] args)
         {
-            string[] titles = new string[100];
-            int[] durations = new int[100];
-            double[] prices = new double[100];
+            Film[] films = new Film[100];
             int count = 3;
-            titles[0] = "Интерстеллар";
-            titles[1] = "Начало";
-            titles[2] = "Матрица";
-            durations[0] = 169;
-            durations[1] = 148;
-            durations[2] = 136;
-            prices[0] = 450;
-            prices[1] = 400;
-            prices[2] = 350;
+            films[0].Title = "Интерстеллар";
+            films[0].Duration = 169;
+            films[0].TicketPrice = 450;
+            films[1].Title = "Начало";
+            films[1].Duration = 148;
+            films[1].TicketPrice = 400;
+            films[2].Title = "Матрица";
+            films[2].Duration = 136;
+            films[2].TicketPrice = 350;
             string choice;
             do
             {
@@ -38,12 +37,10 @@ namespace Lab_6
                 switch (choice)
                 {
                     case "1":
-                        ShowFilms(titles, durations, prices, count);
-                        break;
+                        ShowFilms(films, count); break;
 
                     case "2":
-                        AddFilm(titles, durations, prices, ref count);
-                        break;
+                        AddFilm(films, ref count); break;
 
                     case "3":
                         Console.WriteLine("Выход из программы");
@@ -56,15 +53,15 @@ namespace Lab_6
             } 
             while (choice != "3");
         }
-        static void ShowFilms(string[] titles, int[] durations, double[] prices, int count)
+        static void ShowFilms(Film[] films, int count)
         {
             Console.Clear();
             Console.WriteLine("\n=== СПИСОК ФИЛЬМОВ ===");
             for (int i = 0; i < count; i++)
             {
-                Console.WriteLine("Название: " + titles[i]);
-                Console.WriteLine("Продолжительность: " + durations[i] + " мин.");
-                Console.WriteLine("Цена билета: " + prices[i] + " руб.");
+                Console.WriteLine("Название: " + films[i].Title);
+                Console.WriteLine("Продолжительность: " + films[i].Duration + " мин.");
+                Console.WriteLine("Цена билета: " + films[i].TicketPrice + " руб.");
                 Console.WriteLine("------------------------");
             }
             string choice;
@@ -79,14 +76,14 @@ namespace Lab_6
                 }
             } while (choice != "0");
         }
-        static void AddFilm(string[] titles, int[] durations, double[] prices, ref int count)
+        static void AddFilm(Film[] films, ref int count)
         {
             Console.Clear();
             Console.WriteLine("=== ДОБАВЛЕНИЕ ФИЛЬМА ===\n");
             int duration;
             double price;
             string title;
-            if (count >= titles.Length)
+            if (count >= films.Length)
             {
                 Console.WriteLine("Каталог фильмов заполнен!");
                 Console.ReadKey();
@@ -112,9 +109,9 @@ namespace Lab_6
                 Console.WriteLine("Ошибка! Введите положительное число.");
                 Console.Write("Повторите ввод: ");
             }
-            titles[count] = title;
-            durations[count] = duration;
-            prices[count] = price;
+            films[count].Title = title;
+            films[count].Duration = duration;
+            films[count].TicketPrice = price;
             count++;
             Console.WriteLine("Фильм успешно добавлен!");
             string choice;
@@ -129,5 +126,11 @@ namespace Lab_6
                 }
             } while (choice != "0");
         }
+    }
+    public struct Film
+    {
+        public string Title;
+        public int Duration;
+        public double TicketPrice;
     }
 }
