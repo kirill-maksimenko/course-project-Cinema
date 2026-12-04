@@ -66,7 +66,11 @@ namespace Lab_6
                 Console.WriteLine("3. Показать словарь фильмов");
                 Console.WriteLine("4. Показать уникальных режиссёров");
                 Console.WriteLine("5. Анализ фильмов (LINQ)");
-                Console.WriteLine("6. Выход");
+                Console.WriteLine("6. Удалить фильм");
+                Console.WriteLine("7. Найти фильм");
+                Console.WriteLine("8. Редактировать фильм");
+                Console.WriteLine("9. Сортировать фильмы");
+                Console.WriteLine("10. Выход");
                 Console.Write("Выберите действие: ");
                 choice = Console.ReadLine();
                 switch (choice)
@@ -90,6 +94,22 @@ namespace Lab_6
                         break;
 
                     case "6":
+                        DeleteFilm(films, filmDictionary, directors);
+                        break;
+
+                    case "7":
+                        SearchFilm(films);
+                        break;
+
+                    case "8":
+                        EditFilm(films, filmDictionary, directors);
+                        break;
+
+                    case "9":
+                        SortFilms(films);
+                        break;
+
+                    case "10":
                         Console.WriteLine("Выход из программы");
                         break;
 
@@ -98,7 +118,7 @@ namespace Lab_6
                         break;
                 }
             } 
-            while (choice != "6");
+            while (choice != "10");
         }
         static void ShowFilms(List<Film> films)
         {
@@ -304,6 +324,176 @@ namespace Lab_6
                     Console.WriteLine("Неверный выбор!");
                 }
             } while (choice != "0");
+        }
+        static void DeleteFilm(List<Film> films, Dictionary<int, Film> filmDictionary, HashSet<string> directors)
+        {
+            Console.Clear();
+            Console.Write("Введите название фильма для удаления: ");
+            string title = Console.ReadLine();
+            int index = -1;
+            for (int i = 0; i < films.Count; i++)
+            {
+                if (films[i].Title.ToLower() == title.ToLower())
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (index == -1)
+            {
+                Console.WriteLine("Фильм не найден!");
+                Console.ReadKey();
+                return;
+            }
+            try
+            {
+                films.RemoveAt(index);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                Console.WriteLine("Ошибка: такого элемента не существует!");
+                Console.ReadKey();
+                return;
+            }
+            int idToDelete = -1;
+            foreach (KeyValuePair<int, Film> item in filmDictionary)
+            {
+                if (item.Value.Title.ToLower() == title.ToLower())
+                {
+                    idToDelete = item.Key;
+                    break;
+                }
+            }
+            if (idToDelete != -1)
+            {
+                filmDictionary.Remove(idToDelete);
+            }
+            directors.Clear();
+            foreach (Film film in films)
+            {
+                directors.Add(film.Director);
+            }
+            Console.WriteLine("Фильм успешно удалён!");
+            Console.ReadKey();
+        }
+        static void SearchFilm(List<Film> films)
+        {
+            Console.Clear();
+            Console.Write("Введите название фильма для поиска: ");
+            string title = Console.ReadLine();
+            bool found = false;
+            foreach (Film film in films)
+            {
+                if (film.Title.ToLower().Contains(title.ToLower()))
+                {
+                    Console.WriteLine("--------------------");
+                    Console.WriteLine("Название: " + film.Title);
+                    Console.WriteLine("Режиссёр: " + film.Director);
+                    Console.WriteLine("Год выпуска: " + film.ReleaseYear);
+                    Console.WriteLine("Рейтинг: " + film.Rating);
+                    Console.WriteLine("Длительность: " + film.Duration);
+                    Console.WriteLine("Цена билета: " + film.TicketPrice);
+
+                    found = true;
+                }
+            }
+            if (!found)
+            {
+                Console.WriteLine("Фильмы не найдены!");
+            }
+            Console.ReadKey();
+        }
+        static void EditFilm(List<Film> films, Dictionary<int, Film> filmDictionary, HashSet<string> directors)
+        {
+            Console.Clear();
+
+            Console.Write("Введите название фильма для редактирования: ");
+            string title = Console.ReadLine();
+
+            int index = -1;
+
+            for (int i = 0; i < films.Count; i++)
+            {
+                if (films[i].Title.ToLower() == title.ToLower())
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index == -1)
+            {
+                Console.WriteLine("Фильм не найден!");
+                Console.ReadKey();
+                return;
+            }
+
+            Film film = films[index];
+
+            Console.Write("Новое название: ");
+            film.Title = Console.ReadLine();
+
+            Console.Write("Новый режиссёр: ");
+            film.Director = Console.ReadLine();
+
+            try
+            {
+                Console.Write("Новый год выпуска: ");
+                film.ReleaseYear = int.Parse(Console.ReadLine());
+
+                Console.Write("Новый рейтинг: ");
+                film.Rating = double.Parse(Console.ReadLine());
+
+                Console.Write("Новая длительность: ");
+                film.Duration = int.Parse(Console.ReadLine());
+
+                Console.Write("Новая цена билета: ");
+                film.TicketPrice = double.Parse(Console.ReadLine());
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Ошибка: введено не число!");
+                Console.ReadKey();
+                return;
+            }
+            catch (OverflowException)
+            {
+                Console.WriteLine("Ошибка: число слишком большое!");
+                Console.ReadKey();
+                return;
+            }
+
+            films[index] = film;
+            foreach (int id in filmDictionary.Keys.ToList())
+            {
+                if (filmDictionary[id].Title.ToLower() == title.ToLower())
+                {
+                    filmDictionary[id] = film;
+                    break;
+                }
+            }
+            directors.Clear();
+            foreach (Film item in films)
+            {
+                directors.Add(item.Director);
+            }
+            Console.WriteLine("Фильм успешно отредактирован!");
+            Console.ReadKey();
+        }
+        static void SortFilms(List<Film> films)
+        {
+            Console.Clear();
+
+            films.Sort((film1, film2) => film1.ReleaseYear.CompareTo(film2.ReleaseYear));
+
+            Console.WriteLine("Фильмы отсортированы по году выпуска!");
+
+            foreach (Film film in films)
+            {
+                Console.WriteLine(film.ReleaseYear + " — " + film.Title);
+            }
+
+            Console.ReadKey();
         }
     }
     public struct Film
